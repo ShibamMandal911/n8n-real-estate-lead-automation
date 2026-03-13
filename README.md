@@ -40,7 +40,8 @@ Below is the automation workflow inside n8n.
 
 Example:
 
-![Workflow Screenshot](workflow.png)
+<img width="1470" height="838" alt="workflow" src="https://github.com/user-attachments/assets/730991a8-7e5a-41e1-acfa-aaeed1ee591d" />
+
 
 ---
 
