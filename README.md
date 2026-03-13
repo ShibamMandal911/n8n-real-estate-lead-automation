@@ -32,8 +32,8 @@ https://www.loom.com/share/2a90ddfbee4b4fc5acdb748d339b8fd2
 
 Below is the automation workflow inside n8n.
 
-<img width="1082" height="589" alt="Screenshot 2026-03-13 at 10 38 21 PM" src="https://github.com/user-attachments/assets/df26bbf4-fe1b-431c-aadf-9e9034645ee8" />
 <img width="993" height="560" alt="Screenshot 2026-03-13 at 10 42 27 PM" src="https://github.com/user-attachments/assets/14b32df6-9b40-463f-a9e4-3ddfa78b76ec" />
+<img width="1082" height="589" alt="Screenshot 2026-03-13 at 10 38 21 PM" src="https://github.com/user-attachments/assets/df26bbf4-fe1b-431c-aadf-9e9034645ee8" />
 <img width="1170" height="2532" alt="IMG_0784" src="https://github.com/user-attachments/assets/7b78f6aa-86d7-4f47-8826-aec93a23bc0e" />
 
 
