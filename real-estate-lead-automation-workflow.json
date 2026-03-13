@@ -1,0 +1,563 @@
+{
+  "name": "n8n Gemini",
+  "nodes": [
+    {
+      "parameters": {
+        "modelId": {
+          "__rl": true,
+          "value": "models/gemini-2.5-flash",
+          "mode": "list",
+          "cachedResultName": "models/gemini-2.5-flash"
+        },
+        "messages": {
+          "values": [
+            {
+              "content": "=You analyze incoming emails for real estate enquiries.\n\nEmail content:\n{{ $('Gmail Trigger1').item.json.text }}\n\nIf the email mentions property, apartment, flat, house, rent, buy, BHK or real estate,and any other words which seems like real estate treat it as a real estate enquiry and extract:\n\n- city\n- bedrooms (bhk)\n- budget\n\nReturn ONLY valid JSON.\n\nExample output:\n\n{\n \"real_estate\": true,\n \"city\": \"Kolkata\",\n \"bhk\": 3,\n \"budget\": 8000000\n}\n\nIf the email is clearly unrelated to property enquiries return:\n\n{\n \"real_estate\": false\n}"
+            }
+          ]
+        },
+        "jsonOutput": true,
+        "builtInTools": {},
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.googleGemini",
+      "typeVersion": 1.1,
+      "position": [
+        -448,
+        304
+      ],
+      "id": "40fe23d0-a5c8-4a1a-be79-5ae7e8c8845c",
+      "name": "Message a model",
+      "credentials": {
+        "googlePalmApi": {
+          "id": "RqRwgJQen7e2PBT7",
+          "name": "Google Gemini(PaLM) Api account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose",
+            "version": 3
+          },
+          "conditions": [
+            {
+              "id": "4bb6ce93-3f38-4655-9264-ee808bf4f3d3",
+              "leftValue": "={{ $json.real_estate }}",
+              "rightValue": "=true",
+              "operator": {
+                "type": "string",
+                "operation": "equals",
+                "name": "filter.operator.equals"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "looseTypeValidation": true,
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.3,
+      "position": [
+        112,
+        304
+      ],
+      "id": "b2b95440-21ed-4db7-ab55-b547eb5e398f",
+      "name": "If"
+    },
+    {
+      "parameters": {
+        "documentId": {
+          "__rl": true,
+          "value": "19Md6c-qPki-PhHnttvrIgkGLqjMJQCaPFzAmibNi-8M",
+          "mode": "list",
+          "cachedResultName": "n8n demo sheet",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/19Md6c-qPki-PhHnttvrIgkGLqjMJQCaPFzAmibNi-8M/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "gid=0",
+          "mode": "list",
+          "cachedResultName": "Sheet1",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/19Md6c-qPki-PhHnttvrIgkGLqjMJQCaPFzAmibNi-8M/edit#gid=0"
+        },
+        "filtersUI": {
+          "values": [
+            {
+              "lookupColumn": "=location",
+              "lookupValue": "={{$json.city.toLowerCase().trim()}}"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        320,
+        208
+      ],
+      "id": "6cd746a6-543c-4404-b3a6-bff5d626eb85",
+      "name": "Get row(s) in sheet",
+      "alwaysOutputData": false,
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "85FjjK77o6M4uYnp",
+          "name": "Google Sheets account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "sendTo": "={{ $('Gmail Trigger1').item.json.from.value[0].address }}",
+        "subject": "Property Match Found For You",
+        "message": "=Hi {{ $('Gmail Trigger1').item.json.to.value[0].name }},<br><br>\n\n🎉 <b>Property Match Found!</b><br><br>\n\nBased on your requirements, our system found the following property, please have a look:<br><br>\n\n<pre>{{$json.property_message}}</pre>\n\nOur agent will contact you shortly with the full property details and schedule a viewing if you're interested.<br><br>\n\nStay tuned!<br><br>\n\nBest regards<br>\nReal Estate Team",
+        "options": {
+          "appendAttribution": false
+        }
+      },
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.2,
+      "position": [
+        1232,
+        -32
+      ],
+      "id": "036e386a-39d5-4492-804b-4dda61bf247f",
+      "name": "Send a message",
+      "webhookId": "dbed1109-be55-45aa-9120-d8b319768c11",
+      "credentials": {
+        "gmailOAuth2": {
+          "id": "ssAX3R280GZbeFIU",
+          "name": "Gmail account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "addLabels",
+        "messageId": "={{ $('Gmail Trigger1').item.json.id }}",
+        "labelIds": [
+          "Label_3332920702981658823"
+        ]
+      },
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.2,
+      "position": [
+        368,
+        480
+      ],
+      "id": "c6837a66-ea79-4437-b0a1-8de1192cf689",
+      "name": "Add label to message",
+      "webhookId": "8f45eda0-2025-4bb2-9388-531793f3e0b2",
+      "credentials": {
+        "gmailOAuth2": {
+          "id": "ssAX3R280GZbeFIU",
+          "name": "Gmail account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "chatId": "1117523512",
+        "text": "=🚨 NEW PROPERTY MATCH FOUND!\n\n👤 Customer Name:{{ $('Gmail Trigger1').item.json.from.value[0].name }}\n📧 Email:{{ $('Gmail Trigger1').item.json.from.value[0].address }}\n\n{{$json.property_message}}\n\n📬 Check Gmail label: AI-Filtered",
+        "additionalFields": {}
+      },
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1.2,
+      "position": [
+        1264,
+        192
+      ],
+      "id": "c032ac6f-2fae-4fc9-a838-bd91d325628c",
+      "name": "Send a text message",
+      "webhookId": "f53db29b-6a70-44e3-b410-b751e3444b6c",
+      "credentials": {
+        "telegramApi": {
+          "id": "DfcHuSr7uwjGz2l5",
+          "name": "Telegram account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "7da23dbe-b673-415c-a160-9f78dfd6bff6",
+              "name": "=city",
+              "value": "={{ JSON.parse($json.content.parts[0].text).city }}",
+              "type": "string"
+            },
+            {
+              "id": "e75e465a-70f0-438b-a83c-89a9541896d2",
+              "name": "=bhk",
+              "value": "={{ JSON.parse($json.content.parts[0].text).bhk }}",
+              "type": "number"
+            },
+            {
+              "id": "bdbe61fb-534c-4730-b075-64df77a1270f",
+              "name": "=budget",
+              "value": "={{ JSON.parse($json.content.parts[0].text).budget }}",
+              "type": "number"
+            },
+            {
+              "id": "8ff7ea7b-a9bb-4b30-8929-c6cc651fdb20",
+              "name": "=real_estate",
+              "value": "={{ JSON.parse($json.content.parts[0].text).real_estate }}",
+              "type": "boolean"
+            }
+          ]
+        },
+        "includeOtherFields": true,
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        -112,
+        304
+      ],
+      "id": "24b1d534-bb99-4a08-975d-83e05b273ea9",
+      "name": "Edit Fields"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": false,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 3
+          },
+          "conditions": [
+            {
+              "id": "e79b6488-046d-45f6-bb5d-d436c6187afc",
+              "leftValue": "={{$json[\"location\"]}}",
+              "rightValue": "is not empty",
+              "operator": {
+                "type": "string",
+                "operation": "notEmpty",
+                "singleValue": true
+              }
+            },
+            {
+              "id": "12e63461-36d5-4a7e-9036-ba5b56863d8e",
+              "leftValue": "={{ $json.price }}",
+              "rightValue": "={{ $items(\"Edit Fields\")[0].json.budget }}",
+              "operator": {
+                "type": "number",
+                "operation": "lte"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {
+          "ignoreCase": true
+        }
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.3,
+      "position": [
+        624,
+        208
+      ],
+      "id": "d3a6b0d5-dd43-4907-bb04-fc64ded1777d",
+      "name": "If1"
+    },
+    {
+      "parameters": {
+        "sendTo": "={{ $('Gmail Trigger1').item.json.from.value[0].address }}",
+        "subject": "Update Regarding Your Property Search",
+        "message": "=Hi {{ $('Gmail Trigger1').item.json.from.value[0].name }},<br><br>\n\nThank you for contacting us regarding your property search.<br><br>\n\nAt the moment, we couldn't find an exact match for your requirements in our database. However, we do have several other excellent properties that are very close to what you're looking for.<br><br>\n\nOur agent will review the available options and contact you shortly with the best alternatives.<br><br>\n\nWe appreciate your patience and look forward to helping you find the perfect property.<br><br>\n\nBest regards,<br>\nReal Estate Team",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.2,
+      "position": [
+        1264,
+        448
+      ],
+      "id": "299f556a-b6e6-49c8-a241-d958709effeb",
+      "name": "Send a message1",
+      "webhookId": "ad5290bd-8471-400d-bb06-e3ae1f9226b1",
+      "executeOnce": true,
+      "credentials": {
+        "gmailOAuth2": {
+          "id": "ssAX3R280GZbeFIU",
+          "name": "Gmail account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsCode": "const items = $input.all();\n\nlet message = \"🏠 Properties matching the customer's request:\\n\\n\";\n\nfor (const item of items) {\n\n  message +=\n  \"📍 Location: \" + item.json.location + \"\\n\" +\n  \"💰 Price: ₹\" + item.json.price + \"\\n\" +\n  \"🛏 Bedrooms: \" + item.json.bedrooms + \"\\n\" +\n  \"🛁 Bathrooms: \" + item.json.bathrooms + \"\\n\" +\n  \"📐 Size: \" + item.json.size_sqft + \" sqft\\n\" +\n  \"🪑 Furnished: \" + item.json.furnished + \"\\n\\n\";\n\n}\n\nreturn [\n{\n  json: {\n    property_message: message\n  }\n}\n];"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        848,
+        48
+      ],
+      "id": "ebbe4dd9-5fe1-437d-9b4e-9c35d9c8b60b",
+      "name": "Code in JavaScript"
+    },
+    {
+      "parameters": {
+        "pollTimes": {
+          "item": [
+            {
+              "mode": "everyMinute"
+            }
+          ]
+        },
+        "simple": false,
+        "filters": {},
+        "options": {}
+      },
+      "type": "n8n-nodes-base.gmailTrigger",
+      "typeVersion": 1.3,
+      "position": [
+        -928,
+        304
+      ],
+      "id": "a2ad5ecc-3777-4af7-ba92-7038f4f98441",
+      "name": "Gmail Trigger1",
+      "credentials": {
+        "gmailOAuth2": {
+          "id": "ssAX3R280GZbeFIU",
+          "name": "Gmail account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 3
+          },
+          "conditions": [
+            {
+              "id": "89b75882-1dde-4a22-a331-9c346935f080",
+              "leftValue": "={{ $items(\"Edit Fields\")[0].json.budget }}",
+              "rightValue": "={{ $json.price }}",
+              "operator": {
+                "type": "number",
+                "operation": "lt"
+              }
+            },
+            {
+              "id": "f6ad1302-27b9-4a4f-abff-bd7e50e78f03",
+              "leftValue": "",
+              "rightValue": "",
+              "operator": {
+                "type": "string",
+                "operation": "equals",
+                "name": "filter.operator.equals"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.filter",
+      "typeVersion": 2.3,
+      "position": [
+        944,
+        448
+      ],
+      "id": "774ac192-1d6e-4f26-84d4-5524a5e2625c",
+      "name": "Filter"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "68932c08-f31f-421d-9b7b-387bb54ee9f4",
+              "name": "threadid",
+              "value": "={{ $json.id }}",
+              "type": "string"
+            },
+            {
+              "id": "a1fea9c9-f7e7-4c22-a639-ac6df2149893",
+              "name": "sender",
+              "value": "={{ $json.from.value[0].address }}",
+              "type": "string"
+            },
+            {
+              "id": "d72395c3-0e02-446a-b898-8db562693a80",
+              "name": "=subject",
+              "value": "={{ $json.subject }}",
+              "type": "string"
+            },
+            {
+              "id": "7f8908b3-333b-470c-a815-1e55fff44e53",
+              "name": "emailbody",
+              "value": "={{ $json.text }}",
+              "type": "string"
+            }
+          ]
+        },
+        "includeOtherFields": true,
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        -656,
+        304
+      ],
+      "id": "dd646f35-7ef1-450e-8d87-be24b4369f8a",
+      "name": "Details Extractor"
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Message a model": {
+      "main": [
+        [
+          {
+            "node": "Edit Fields",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "If": {
+      "main": [
+        [
+          {
+            "node": "Get row(s) in sheet",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Add label to message",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get row(s) in sheet": {
+      "main": [
+        [
+          {
+            "node": "If1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Send a text message": {
+      "main": [
+        []
+      ]
+    },
+    "Edit Fields": {
+      "main": [
+        [
+          {
+            "node": "If",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "If1": {
+      "main": [
+        [
+          {
+            "node": "Code in JavaScript",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Filter",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Code in JavaScript": {
+      "main": [
+        [
+          {
+            "node": "Send a text message",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Send a message",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Gmail Trigger1": {
+      "main": [
+        [
+          {
+            "node": "Details Extractor",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Filter": {
+      "main": [
+        [
+          {
+            "node": "Send a message1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Details Extractor": {
+      "main": [
+        [
+          {
+            "node": "Message a model",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": true,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate",
+    "availableInMCP": false
+  },
+  "versionId": "af97321a-e989-4f53-aba7-674d51d6d659",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "0fb8a053730e49b2598af47d9a2186b62adf1bbf5ccd4c0fd2b6e53192e71c5b"
+  },
+  "id": "BEDbycDEBrzbYPL1",
+  "tags": []
+}
