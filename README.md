@@ -58,7 +58,7 @@ Example:
 ## 🛠 Tech Stack
 
 • n8n
-• OpenAI API
+• Gemini API
 • Email integration (Gmail / SMTP)
 • AI based lead qualification
 
