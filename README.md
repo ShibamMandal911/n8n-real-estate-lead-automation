@@ -1,4 +1,4 @@
-# 🏡 n8n Real Estate Lead Automation
+# 🏡 Real Estate Lead Automation
 
 An AI powered automation workflow built with **n8n** that helps real estate brokers automatically capture inquiries, qualify leads using AI, and send personalized responses.
 This reduces manual work and ensures faster response times for potential buyers.
